@@ -2,6 +2,8 @@
 
 use App\Modules\Auth\Controllers\AuthController;
 use App\Modules\Avaliacao\Controllers\AvaliacaoController;
+use App\Modules\Avaliacao\Controllers\AvaliacaoQuestaoController;
+use App\Modules\Avaliacao\Controllers\AvaliacaoListagemController;
 use App\Modules\Curso\Controllers\CursoController;
 use App\Modules\Disciplina\Controllers\DisciplinaController;
 use App\Modules\Questao\Controllers\QuestaoController;
@@ -39,7 +41,15 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/avaliacoes', [AvaliacaoController::class, 'store']);
     Route::put('/avaliacoes/{avaliacao}', [AvaliacaoController::class, 'update']);
     Route::delete('/avaliacoes/{avaliacao}', [AvaliacaoController::class, 'destroy']);
-
+    Route::get('/avaliacoes', [AvaliacaoListagemController::class, 'index']);
+    Route::get('/avaliacoes/{avaliacao}', [AvaliacaoQuestaoController::class, 'show']);
+    Route::put('/avaliacoes/{avaliacao}/questoes', [AvaliacaoQuestaoController::class, 'sync']);
+    Route::delete('/avaliacoes/{avaliacao}/questoes', [AvaliacaoQuestaoController::class, 'clear']);
+        // Listagens de avaliações (as regras de quem pode ficam no Service)
+    Route::get('/avaliacoes', [AvaliacaoListagemController::class, 'index']);
+    Route::get('/disciplinas/{disciplina}/avaliacoes', [AvaliacaoListagemController::class, 'porDisciplina']);
+    Route::get('/autores/{user}/avaliacoes', [AvaliacaoListagemController::class, 'porAutor']);
+    Route::get('/autores/{user}/disciplinas/{disciplina}/avaliacoes', [AvaliacaoListagemController::class, 'porAutorEDisciplina']);
     // Escrita: apenas admin
     Route::middleware('admin')->group(function () {
         Route::post('/cursos', [CursoController::class, 'store']);

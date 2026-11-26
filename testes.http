@@ -246,3 +246,142 @@ Content-Type: application/json
 ### 28. Autor remove a avaliação extra (esperado 204)
 DELETE {{baseUrl}}/avaliacoes/{{extraId}}
 Authorization: Bearer {{tokenAutor}}
+
+### 29. Autor cria questão de múltipla escolha (esperado 201)
+# @name qMultipla
+POST {{baseUrl}}/questoes
+Authorization: Bearer {{tokenAutor}}
+Content-Type: application/json
+
+{
+  "tipo": "multipla_escolha",
+  "nivel_dificuldade": "facil",
+  "descricao": "Qual código HTTP significa criado com sucesso?",
+  "disciplina_id": 1,
+  "quantidade_opcoes": 3,
+  "opcoes": [
+    {"texto_opcao": "200", "correta": false},
+    {"texto_opcao": "201", "correta": true},
+    {"texto_opcao": "404", "correta": false}
+  ]
+}
+
+###
+@qMultiplaId = {{qMultipla.response.body.id}}
+
+### 30. Autor cria questão aberta (esperado 201)
+# @name qAberta
+POST {{baseUrl}}/questoes
+Authorization: Bearer {{tokenAutor}}
+Content-Type: application/json
+
+{"tipo": "aberta", "nivel_dificuldade": "media", "descricao": "Explique o que é autenticação com JWT.", "disciplina_id": 1}
+
+###
+@qAbertaId = {{qAberta.response.body.id}}
+
+### 31. Ligar as duas questões à avaliação (esperado 200)
+PUT {{baseUrl}}/avaliacoes/{{avaliacaoId}}/questoes
+Authorization: Bearer {{tokenAutor}}
+Content-Type: application/json
+
+{
+  "questoes": [
+    {"questao_id": {{qMultiplaId}}, "valor": 5},
+    {"questao_id": {{qAbertaId}}, "valor": 5}
+  ]
+}
+
+### 32. Ver a avaliação com as questões (esperado 200)
+GET {{baseUrl}}/avaliacoes/{{avaliacaoId}}
+Authorization: Bearer {{tokenAutor}}
+
+### 33. Ligar só uma questão, quantidade errada (esperado 422)
+PUT {{baseUrl}}/avaliacoes/{{avaliacaoId}}/questoes
+Authorization: Bearer {{tokenAutor}}
+Content-Type: application/json
+
+{"questoes": [{"questao_id": {{qMultiplaId}}, "valor": 10}]}
+
+### 34. Autor 2 tenta ligar questões na avaliação de outro (esperado 403)
+PUT {{baseUrl}}/avaliacoes/{{avaliacaoId}}/questoes
+Authorization: Bearer {{tokenAutor2}}
+Content-Type: application/json
+
+{
+  "questoes": [
+    {"questao_id": {{qMultiplaId}}, "valor": 5},
+    {"questao_id": {{qAbertaId}}, "valor": 5}
+  ]
+}
+
+### 35. Apagar questão que já está numa avaliação (esperado 409)
+DELETE {{baseUrl}}/questoes/{{qMultiplaId}}
+Authorization: Bearer {{tokenAutor}}
+
+### 36. Mudar a quantidade com questões já ligadas (esperado 409)
+PUT {{baseUrl}}/avaliacoes/{{avaliacaoId}}
+Authorization: Bearer {{tokenAutor}}
+Content-Type: application/json
+
+{"quantidade_questoes_abertas": 2}
+
+### 37. Tirar todas as questões da avaliação (esperado 204)
+DELETE {{baseUrl}}/avaliacoes/{{avaliacaoId}}/questoes
+Authorization: Bearer {{tokenAutor}}
+
+### 38. Ligar as questões de novo (esperado 200)
+PUT {{baseUrl}}/avaliacoes/{{avaliacaoId}}/questoes
+Authorization: Bearer {{tokenAutor}}
+Content-Type: application/json
+
+{
+  "questoes": [
+    {"questao_id": {{qMultiplaId}}, "valor": 5},
+    {"questao_id": {{qAbertaId}}, "valor": 5}
+  ]
+}
+
+### 39. Pegar o id do autor (esperado 200)
+# @name meAutor
+GET {{baseUrl}}/me
+Authorization: Bearer {{tokenAutor}}
+
+###
+@autorId = {{meAutor.response.body.id}}
+
+### 40. Admin lista todas as avaliações (esperado 200)
+GET {{baseUrl}}/avaliacoes
+Authorization: Bearer {{token}}
+
+### 41. Autor tenta listar todas (esperado 403)
+GET {{baseUrl}}/avaliacoes
+Authorization: Bearer {{tokenAutor}}
+
+### 42. Admin lista as avaliações da disciplina 1 (esperado 200)
+GET {{baseUrl}}/disciplinas/1/avaliacoes
+Authorization: Bearer {{token}}
+
+### 43. Autor tenta listar por disciplina (esperado 403)
+GET {{baseUrl}}/disciplinas/1/avaliacoes
+Authorization: Bearer {{tokenAutor}}
+
+### 44. Autor lista as próprias avaliações (esperado 200)
+GET {{baseUrl}}/autores/{{autorId}}/avaliacoes
+Authorization: Bearer {{tokenAutor}}
+
+### 45. Autor 2 tenta ver as avaliações do autor (esperado 403)
+GET {{baseUrl}}/autores/{{autorId}}/avaliacoes
+Authorization: Bearer {{tokenAutor2}}
+
+### 46. Admin lista as avaliações de um autor (esperado 200)
+GET {{baseUrl}}/autores/{{autorId}}/avaliacoes
+Authorization: Bearer {{token}}
+
+### 47. Autor lista as próprias avaliações da disciplina 1 (esperado 200)
+GET {{baseUrl}}/autores/{{autorId}}/disciplinas/1/avaliacoes
+Authorization: Bearer {{tokenAutor}}
+
+### 48. Paginação: uma avaliação por página (esperado 200)
+GET {{baseUrl}}/avaliacoes?per_page=1
+Authorization: Bearer {{token}}
