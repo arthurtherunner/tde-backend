@@ -1,0 +1,14 @@
+body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #000; }
+.topo { text-align: center; border: 2px solid #000; padding: 8px; margin-bottom: 10px; }
+.topo .instituicao { font-size: 13px; font-weight: bold; }
+.topo .titulo { font-size: 12px; margin-top: 4px; }
+table.dados { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+table.dados td { border: 1px solid #000; padding: 4px 6px; }
+.instrucoes { border: 1px solid #000; padding: 6px 10px; margin-bottom: 14px; font-size: 10px; }
+.instrucoes ul { margin: 4px 0 0 0; padding-left: 16px; }
+.secao { background: #ddd; font-weight: bold; padding: 4px 6px; margin: 12px 0 8px 0; }
+.questao { border: 1px solid #999; padding: 6px 8px; margin-bottom: 10px; page-break-inside: avoid; }
+.opcao { margin-left: 18px; margin-top: 3px; }
+.linha { border-bottom: 1px solid #888; height: 16px; }
+.valor { float: right; font-size: 10px; }
+.rodape { margin-top: 16px; font-size: 9px; text-align: center; color: #444; }

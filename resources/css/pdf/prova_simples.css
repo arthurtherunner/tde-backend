@@ -1,0 +1,10 @@
+body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #000; }
+h1 { font-size: 15px; text-align: center; margin: 0 0 2px 0; }
+h2 { font-size: 12px; text-align: center; margin: 0 0 12px 0; font-weight: normal; }
+table.cabecalho { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+table.cabecalho td { border: 1px solid #000; padding: 4px 6px; }
+.titulo-secao { font-weight: bold; margin: 14px 0 8px 0; border-bottom: 1px solid #000; }
+.questao { margin-bottom: 12px; page-break-inside: avoid; }
+.opcao { margin-left: 16px; margin-top: 2px; }
+.linha { border-bottom: 1px solid #888; height: 16px; }
+.valor { font-size: 10px; color: #333; }
