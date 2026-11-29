@@ -385,3 +385,196 @@ Authorization: Bearer {{tokenAutor}}
 ### 48. Paginação: uma avaliação por página (esperado 200)
 GET {{baseUrl}}/avaliacoes?per_page=1
 Authorization: Bearer {{token}}
+
+### 49. Admin cadastra o template simples (esperado 201)
+# @name tplSimples
+POST {{baseUrl}}/templates
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"nome": "Prova simples", "nome_arquivo": "prova_simples"}
+
+###
+@templateId = {{tplSimples.response.body.id}}
+
+### 50. Admin cadastra o template formal (esperado 201)
+# @name tplFormal
+POST {{baseUrl}}/templates
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"nome": "Prova formal", "nome_arquivo": "prova_formal"}
+
+###
+@templateFormalId = {{tplFormal.response.body.id}}
+
+### 51. Arquivo de template que não existe (esperado 422)
+POST {{baseUrl}}/templates
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"nome": "Template fantasma", "nome_arquivo": "nao_existe"}
+
+### 52. Autor tenta cadastrar template (esperado 403)
+POST {{baseUrl}}/templates
+Authorization: Bearer {{tokenAutor}}
+Content-Type: application/json
+
+{"nome": "Outro template", "nome_arquivo": "prova_simples"}
+
+### 53. Autor lista os templates (esperado 200)
+GET {{baseUrl}}/templates
+Authorization: Bearer {{tokenAutor}}
+
+### 54. Admin edita o nome do template (esperado 200)
+PUT {{baseUrl}}/templates/{{templateId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"nome": "Prova simples (padrão)"}
+
+### 55. Autor tenta editar template (esperado 403)
+PUT {{baseUrl}}/templates/{{templateId}}
+Authorization: Bearer {{tokenAutor}}
+Content-Type: application/json
+
+{"nome": "Tentando mudar"}
+
+### 56. Admin cria um template extra, só para remover (esperado 201)
+# @name tplExtra
+POST {{baseUrl}}/templates
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"nome": "Template temporário", "nome_arquivo": "prova_simples"}
+
+###
+@templateExtraId = {{tplExtra.response.body.id}}
+
+### 57. Admin remove o template extra (esperado 204)
+DELETE {{baseUrl}}/templates/{{templateExtraId}}
+Authorization: Bearer {{token}}
+
+### 58. Autor tenta remover template (esperado 403)
+DELETE {{baseUrl}}/templates/{{templateId}}
+Authorization: Bearer {{tokenAutor}}
+
+### 59. Autor gera o PDF com o template simples (esperado 200, arquivo PDF)
+GET {{baseUrl}}/avaliacoes/{{avaliacaoId}}/pdf?template_id={{templateId}}
+Authorization: Bearer {{tokenAutor}}
+
+### 60. Autor gera o PDF com o template formal (esperado 200, arquivo PDF)
+GET {{baseUrl}}/avaliacoes/{{avaliacaoId}}/pdf?template_id={{templateFormalId}}
+Authorization: Bearer {{tokenAutor}}
+
+### 61. Admin tenta gerar o PDF (esperado 403)
+GET {{baseUrl}}/avaliacoes/{{avaliacaoId}}/pdf?template_id={{templateId}}
+Authorization: Bearer {{token}}
+
+### 62. Autor 2 tenta gerar o PDF (esperado 403)
+GET {{baseUrl}}/avaliacoes/{{avaliacaoId}}/pdf?template_id={{templateId}}
+Authorization: Bearer {{tokenAutor2}}
+
+### 63. Template que não existe (esperado 422)
+GET {{baseUrl}}/avaliacoes/{{avaliacaoId}}/pdf?template_id=9999
+Authorization: Bearer {{tokenAutor}}
+
+### 64. Autor cria avaliação sem questões ligadas (esperado 201)
+# @name criarVazia
+POST {{baseUrl}}/avaliacoes
+Authorization: Bearer {{tokenAutor}}
+Content-Type: application/json
+
+{
+  "curso_id": 1,
+  "disciplina_id": 1,
+  "semestre": "2026.2",
+  "data_avaliacao": "2026-12-20",
+  "tipo": "AV1",
+  "valor": 10,
+  "quantidade_questoes_multipla": 1,
+  "quantidade_questoes_abertas": 0
+}
+
+###
+@vaziaId = {{criarVazia.response.body.id}}
+
+### 65. PDF de avaliação incompleta (esperado 422)
+GET {{baseUrl}}/avaliacoes/{{vaziaId}}/pdf?template_id={{templateId}}
+Authorization: Bearer {{tokenAutor}}
+
+### 66. Pegar o id do autor 2 (esperado 200)
+# @name meAutor2
+GET {{baseUrl}}/me
+Authorization: Bearer {{tokenAutor2}}
+
+###
+@autor2Id = {{meAutor2.response.body.id}}
+
+### 67. Autor 2 troca a própria senha (esperado 200)
+PATCH {{baseUrl}}/users/{{autor2Id}}/senha
+Authorization: Bearer {{tokenAutor2}}
+Content-Type: application/json
+
+{"senha_atual": "12345678", "nova_senha": "novaSenha123"}
+
+### 68. Senha atual errada (esperado 422)
+PATCH {{baseUrl}}/users/{{autor2Id}}/senha
+Authorization: Bearer {{tokenAutor2}}
+Content-Type: application/json
+
+{"senha_atual": "errada", "nova_senha": "outraSenha123"}
+
+### 69. Autor tenta trocar a senha de outro usuário (esperado 403)
+PATCH {{baseUrl}}/users/{{autor2Id}}/senha
+Authorization: Bearer {{tokenAutor}}
+Content-Type: application/json
+
+{"senha_atual": "qualquer", "nova_senha": "outraSenha123"}
+
+### 70. Admin reseta a senha do autor 2 para a padrão (esperado 200)
+PATCH {{baseUrl}}/users/{{autor2Id}}/reset-senha
+Authorization: Bearer {{token}}
+
+### 71. Login do autor 2 com a senha padrão (esperado 200)
+# @name loginAutor2Padrao
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{"email": "autor2@unifan.com", "senha": "senha123"}
+
+###
+@tokenAutor2Padrao = {{loginAutor2Padrao.response.body.access_token}}
+
+### 72. Autor 2 volta para a senha original (esperado 200)
+PATCH {{baseUrl}}/users/{{autor2Id}}/senha
+Authorization: Bearer {{tokenAutor2Padrao}}
+Content-Type: application/json
+
+{"senha_atual": "senha123", "nova_senha": "12345678"}
+
+### 73. Autor tenta resetar a senha de outro (esperado 403)
+PATCH {{baseUrl}}/users/{{autor2Id}}/reset-senha
+Authorization: Bearer {{tokenAutor}}
+
+### 74. Admin tenta remover usuário que tem questões e avaliações (esperado 409)
+DELETE {{baseUrl}}/users/{{autorId}}
+Authorization: Bearer {{token}}
+
+### 75. Admin cria um usuário temporário (esperado 201)
+# @name criarTemp
+POST {{baseUrl}}/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"nome": "Usuário Temporário", "email": "temporario@unifan.com", "tipo": "autor", "senha": "12345678"}
+
+###
+@tempId = {{criarTemp.response.body.id}}
+
+### 76. Admin remove o usuário temporário (esperado 204)
+DELETE {{baseUrl}}/users/{{tempId}}
+Authorization: Bearer {{token}}
+
+### 77. Listagem sem token (esperado 401)
+GET {{baseUrl}}/cursos
