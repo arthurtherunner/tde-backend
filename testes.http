@@ -395,7 +395,7 @@ Content-Type: application/json
 {"nome": "Prova simples", "nome_arquivo": "prova_simples"}
 
 ###
-@templateId = {{tplSimples.response.body.id}}
+@templateId = 1
 
 ### 50. Admin cadastra o template formal (esperado 201)
 # @name tplFormal
@@ -406,7 +406,7 @@ Content-Type: application/json
 {"nome": "Prova formal", "nome_arquivo": "prova_formal"}
 
 ###
-@templateFormalId = {{tplFormal.response.body.id}}
+@templateFormalId = 2
 
 ### 51. Arquivo de template que não existe (esperado 422)
 POST {{baseUrl}}/templates
@@ -431,7 +431,7 @@ PUT {{baseUrl}}/templates/{{templateId}}
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{"nome": "Prova simples (padrão)"}
+{"nome": "Prova simples {{$timestamp}}"}
 
 ### 55. Autor tenta editar template (esperado 403)
 PUT {{baseUrl}}/templates/{{templateId}}
@@ -578,3 +578,84 @@ Authorization: Bearer {{token}}
 
 ### 77. Listagem sem token (esperado 401)
 GET {{baseUrl}}/cursos
+
+### 78. Listar todas as disciplinas (esperado 200)
+GET {{baseUrl}}/disciplinas
+Authorization: Bearer {{tokenAutor}}
+
+### 79. Admin cria um curso temporário (esperado 201)
+# @name criarCursoTemp
+POST {{baseUrl}}/cursos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"nome": "Curso Temporário", "descricao": "Só para testar", "formato": "ead"}
+
+###
+@cursoTempId = {{criarCursoTemp.response.body.id}}
+
+### 80. Admin edita o curso (esperado 200)
+PUT {{baseUrl}}/cursos/{{cursoTempId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"nome": "Curso Temporário Editado", "formato": "semi-presencial"}
+
+### 81. Admin cria uma disciplina temporária (esperado 201)
+# @name criarDiscTemp
+POST {{baseUrl}}/disciplinas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"nome": "Disciplina Temporária", "descricao": "Só para testar", "carga_horaria": 40, "turno": "vespertino", "curso_id": {{cursoTempId}}}
+
+###
+@discTempId = {{criarDiscTemp.response.body.id}}
+
+### 82. Admin edita a disciplina (esperado 200)
+PUT {{baseUrl}}/disciplinas/{{discTempId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"nome": "Disciplina Temporária Editada", "carga_horaria": 60}
+
+### 83. Admin remove a disciplina temporária (esperado 204)
+DELETE {{baseUrl}}/disciplinas/{{discTempId}}
+Authorization: Bearer {{token}}
+
+### 84. Admin remove o curso temporário (esperado 204)
+DELETE {{baseUrl}}/cursos/{{cursoTempId}}
+Authorization: Bearer {{token}}
+
+### 85. Autor cria uma questão temporária (esperado 201)
+# @name criarQTemp
+POST {{baseUrl}}/questoes
+Authorization: Bearer {{tokenAutor}}
+Content-Type: application/json
+
+{"tipo": "aberta", "nivel_dificuldade": "facil", "descricao": "Questão temporária só para testar.", "disciplina_id": 1}
+
+###
+@qTempId = {{criarQTemp.response.body.id}}
+
+### 86. Autor edita a própria questão (esperado 200)
+PUT {{baseUrl}}/questoes/{{qTempId}}
+Authorization: Bearer {{tokenAutor}}
+Content-Type: application/json
+
+{"descricao": "Questão temporária editada.", "nivel_dificuldade": "media"}
+
+### 87. Autor 2 tenta editar a questão de outro autor (esperado 403)
+PUT {{baseUrl}}/questoes/{{qTempId}}
+Authorization: Bearer {{tokenAutor2}}
+Content-Type: application/json
+
+{"descricao": "Tentando alterar questão alheia"}
+
+### 88. Autor 2 lista questões de disciplina em que não está ligado (esperado 403)
+GET {{baseUrl}}/disciplinas/1/questoes
+Authorization: Bearer {{tokenAutor2}}
+
+### 89. Autor remove a própria questão temporária (esperado 204)
+DELETE {{baseUrl}}/questoes/{{qTempId}}
+Authorization: Bearer {{tokenAutor}}
