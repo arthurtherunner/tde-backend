@@ -6,7 +6,7 @@ Entrega do TDE de Programação Backend
 
 ## Sobre a linguagem
 
-Mantive o que a disciplina cobra que é o código orientado a objetos, padrão MVC, uma API REST com os códigos de resposta certos, e o projeto dividido em módulos, um para cada assunto (usuário, curso, questão...). Essa divisão facilitaria transformar cada parte em um serviço separado no futuro.
+Mantive o que a disciplina cobra que é o código orientado a objetos, padrão MVC, uma API REST com os códigos de resposta certos, e o projeto dividido em módulos, um para cada assunto usuário, curso, questão... 
 
 ## O que dá pra fazer
 
@@ -54,8 +54,11 @@ O projeto não tem tela, só a API. Os testes ficam no arquivo `testes.http`, qu
 2. Abra o `testes.http` e clique em **Send Request** nos dois logins do começo.
 3. O token passa sozinho para as outras requisições. O resultado esperado de cada teste está escrito no título dele.
 
-Tem testes são feitos par dar erro de propósito (403, 409, 422). Eles provam que a API barra o que a regra proíbe
+Um teste usa o resultado do anterior. Por exemplo, o que gera o PDF precisa da avaliação, das questões e do template criados antes. Por isso comece pelos logins (1 e 2) e siga na ordem.
 
+- O token do login vale 1 hora. Se aparecer **401**, rode os logins de novo.
+- Os testes que dizem "esperado 403", "409" ou "422" dão erro de propósito, para mostrar que a API barra o que as regras proíbem.
+- Os testes 23, 49 e 50 só funcionam na primeira vez, porque criam registros com nome único. Na segunda vez dão 422.
 ## Como funciona o PDF
 
 Cada template é um modelo de prova em HTML, com o visual em um arquivo CSS separado:
